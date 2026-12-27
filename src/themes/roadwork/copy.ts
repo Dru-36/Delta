@@ -1,0 +1,166 @@
+/**
+ * Roadwork: a dojo, in ink and white space, the light game look. Each habit is a brush stroke; the run is
+ * days undefeated; the rank is a belt. Words only: quotes and stories live in library.ts.
+ */
+import { LAB_COPY } from '../lab/copy'
+import type { LookCopy } from '../types'
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+const hh = (h: number) => `${String(h).padStart(2, '0')}:00`
+const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
+const word = (n: number) => WORDS[n] ?? String(n)
+
+export const ROADWORK_COPY: LookCopy = {
+  screen: {
+    planHeading: 'Later today',
+    planNow: 'Now',
+    planNext: 'Next',
+    moneyHeading: 'Money',
+    safeToday: 'Safe to spend today',
+    pace: {
+      'over budget': 'budget spent',
+      'well ahead of pace': 'off balance',
+      'a little ahead of pace': 'a step too fast',
+      'under pace': 'well guarded',
+      'on pace': 'in balance',
+    },
+    goalsHeading: 'The long road',
+    activityHeading: 'Roadwork',
+    foodHeading: 'Fuel',
+    trainHeading: 'Training',
+    healthHeading: 'Condition',
+    habits: {
+      wonDays: 'Days won',
+      streakUnit: 'days unbroken',
+      streakMark: '',
+      medals: {
+        7: 'First stripe',
+        21: 'Good form',
+        30: 'Firm stance',
+        66: 'Second nature',
+        100: 'Hundred days',
+      },
+    },
+    train: { week: 'Training this week', streak: 'in a row' },
+    moneyRing: { left: 'Left this month', over: 'Over this month' },
+  },
+  game: {
+    dayName: 'Today’s practice',
+    roundShort: '',
+    roundsLeft: (n) => `${word(n)} left`,
+    roundDone: 'Done',
+    roundOpen: 'To do',
+    roundsCount: (n) => plural(n, 'habit'),
+    bellAt: (h) => `Reflection at ${hh(h)}`,
+    runName: 'Undefeated',
+    runSaid: (run) => `Undefeated ${plural(run, 'day')}`,
+    runValue: (run) => plural(run, 'day'),
+    won: 'Ippon.',
+    dayWon: 'Full point.',
+    lostHead: 'The day got away.',
+    lostBy: () => 'The day got away.',
+    lostLine: 'The day got away. Back to basics.',
+    ranks: ['Brown belt', 'Black belt', 'Second dan', 'Third dan', 'Fourth dan'],
+    rankHeading: 'Rank',
+    winsAt: (wins, next, at) =>
+      next && at !== null
+        ? `${plural(wins, 'win')}. ${next} at ${at}`
+        : `${plural(wins, 'win')}. The highest rank`,
+    beltName: (n) => `${n} days undefeated`,
+    newBelt: (n) => `${n} days undefeated. A new milestone.`,
+    tieBest: (n) => `${word(n)} more and you match your best.`,
+    bestYet: 'Your longest run yet.',
+    nextBelt: 'Next milestone',
+    record: 'Undefeated',
+    career: 'Won days',
+    careerValue: (wins) => String(wins),
+    dismiss: 'Bow out',
+    challengeHeading: 'This week’s practice',
+    challengeText: (habit, target, planned) => `${habit} on ${target} of ${planned} days`,
+    challengeProgress: (landed, target) => `${landed} of ${target} done`,
+    challengeReward: 'win it for the Iron will badge',
+    challengeWon: 'Practice complete. Iron will is yours',
+    daysLeft: (n) => `${plural(n, 'day')} left`,
+    inspireHeading: 'The way',
+    inspireFor: (left) => `for the ${left === 1 ? 'one' : left} left`,
+    toLand: (what) => `${what} to go.`,
+    save: 'Save',
+    saved: 'Saved',
+    storyUnlocked: 'A story for today',
+    comebackPrompt: 'Win today and the badge for rising again is yours.',
+    noHabits: { text: 'Begin your practice: add habits', link: 'Habits →' },
+    winKicker: (_n, time, habit) => [time, habit].filter(Boolean).join(' · '),
+    trophyRow: { name: 'The dojo wall', sub: 'Belt, milestones, season, badges' },
+    trophyEyebrow: 'Record › Trophy room',
+    trophyTitle: 'The dojo wall',
+    careerHeading: (wins) => `Your belts. ${plural(wins, 'won day')}`,
+    beltsHeading: 'Days undefeated',
+    bestRun: (n) => `best ${n}`,
+    seasonHeading: (month) => month,
+    seasonLegend: 'Ink is a day won, red a day that got away, pale a rest day. Today is outlined.',
+    seasonCell: {
+      won: 'won',
+      lost: 'got away',
+      rest: 'rest',
+      open: 'no decision yet',
+      today: 'today',
+      future: 'to come',
+    },
+    storiesHeading: 'Stories, opened by your run',
+    storyLocked: (run) => `at ${run} days`,
+    storyComebackLocked: 'after a lost day',
+    storyRead: 'Read',
+    badgesHeading: (earned, total) => `Badges, ${earned} of ${total}`,
+    badges: {
+      special: { name: 'Iron will', how: 'Complete a week’s practice' },
+      comeback: { name: 'Seven falls, eight rises', how: 'Win right after a loss' },
+      stepsWeek: { name: 'Roadwork', how: '10k steps all week' },
+      early: { name: 'Early bird', how: 'All done before 18:00' },
+      trainRecord: { name: 'Train record', how: 'Set a personal record' },
+      underBudget: { name: 'Well guarded', how: 'Under budget for a week' },
+      perfectWeek: { name: 'Perfect week', how: 'Seven won, Monday to Sunday' },
+      fundHalf: { name: 'Fund half-way', how: 'Half of a savings goal saved' },
+      fundFull: { name: 'Fund full', how: 'A savings goal reached' },
+    },
+    motto: { text: '克己', lang: 'ja', meaning: 'Kokki: mastering yourself' },
+  },
+  launch: {
+    run: (n) => (n === 1 ? 'day undefeated' : 'days undefeated'),
+    left: (n) => `${word(n)} left today`,
+    start: (n) => (n === 1 ? 'habit to win today' : 'habits to win today'),
+    won: 'Today is won',
+    paused: 'A day of rest',
+  },
+  empty: {
+    ...LAB_COPY.empty,
+    history: {
+      ...LAB_COPY.empty.history,
+      title: 'Your practice starts here',
+      line: 'Every workout you finish is kept here, sets, time and records.',
+    },
+    weighIns: {
+      ...LAB_COPY.empty.weighIns,
+      title: 'No weigh-in yet',
+      line: 'Step on each morning, after the toilet and before eating.',
+    },
+    training: {
+      ...LAB_COPY.empty.training,
+      title: 'Begin with one session',
+      line: 'Finish a workout to see your strength, volume and muscles.',
+    },
+    goals: {
+      ...LAB_COPY.empty.goals,
+      title: 'Name your first target',
+      line: 'A number to hit, a list of steps, or habits to keep up.',
+    },
+    measurements: {
+      ...LAB_COPY.empty.measurements,
+      title: 'Nothing measured yet',
+    },
+    session: {
+      ...LAB_COPY.empty.session,
+      title: 'Pick your first exercise',
+      line: 'Choose from the library, then log each set as you go.',
+    },
+  },
+}

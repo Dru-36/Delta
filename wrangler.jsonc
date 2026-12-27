@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Static hosting on Cloudflare (Workers static assets), plus Worker endpoints for AI meal
+  // logging and the Google Health connection. Only /api/* reaches the Worker; everything else
+  // is served as assets.
+  "name": "delta-tracker",
+  "main": "worker/index.ts",
+  // Runs before every deploy: refuses a dist/ that doesn't match .env (scripts/check-deploy.mjs).
+  "build": { "command": "node scripts/check-deploy.mjs" },
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Workers AI (open-weight Llama) on the account's free daily allowance.
+  "ai": { "binding": "AI", "remote": true },
+  // Checking the caller is the owner. SUPABASE_URL and SUPABASE_ANON_KEY come from Worker
+  // secrets in production and .dev.vars locally (both copied from .env; see README).
+  // GOOGLE_HEALTH_CLIENT_ID is public (it appears in the consent URL). The client secret and
+  // HEALTH_TOKEN_KEY (AES-GCM key for the stored refresh token) are Worker secrets.
+  "vars": {
+    "OWNER_EMAIL": "you@example.com",
+    "GOOGLE_HEALTH_CLIENT_ID": "YOUR-CLIENT-ID.apps.googleusercontent.com",
+    // Web Push (review reminders): the public half; VAPID_PRIVATE_KEY is a Worker secret.
+    "VAPID_PUBLIC_KEY": "YOUR-VAPID-PUBLIC-KEY"
+  },
+  // The Google Health connection: the encrypted refresh token and short-lived OAuth state.
+  // PUSH: review reminders (push subscriptions, the schedule and the tags already sent).
+  "kv_namespaces": [
+    { "binding": "HEALTH", "id": "YOUR-HEALTH-KV-NAMESPACE-ID" },
+    { "binding": "PUSH", "id": "YOUR-PUSH-KV-NAMESPACE-ID" }
+  ],
+  // Sends due reminders every 5 minutes (free plan: up to 5 cron triggers per account).
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

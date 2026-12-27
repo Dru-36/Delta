@@ -1,0 +1,40 @@
+/*
+ * The Money home's rings, in Lab. They take the Habits tab's colours (--hb-won fills, --hb-miss is the
+ * empty track, from ../habits/focus.css) and the theme's --warn for overspent; the other looks
+ * restyle these classes in their own CSS (themes/<look>/).
+ */
+
+/* The amount left in the month ring, set large and light. */
+.mn-fig {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 52px;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.mn-track {
+  stroke: var(--hb-miss);
+}
+.mn-arc {
+  stroke: var(--hb-won);
+}
+.mn-arc-over {
+  stroke: var(--warn);
+}
+/* Long amounts (₹1,00,000, "₹2,400 over") step down so they stay inside the ring. */
+.mn-fig.mn-fig-long {
+  font-size: 40px;
+}
+
+.mn-tick {
+  stroke: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mn-arc {
+    transition: stroke-dasharray 0.4s ease;
+  }
+}

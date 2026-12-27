@@ -1,0 +1,11 @@
+/* Staatliches draws its 1 as a bare stroke, which reads as a capital I ("I4"). Only that figure comes from
+   Saira Semi Condensed, whose 1 has a flag and the same height and weight. */
+@font-face {
+  font-family: 'Staatliches One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/saira-semi-condensed/files/saira-semi-condensed-latin-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0031;
+}

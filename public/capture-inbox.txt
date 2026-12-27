@@ -1,0 +1,151 @@
+/**
+ * Bank SMS capture inbox: a free Google Apps Script that runs in your own Google
+ * account. Your phone sends each bank alert here; Delta collects them when Money
+ * opens. Nothing is parsed here: Delta reads the raw text, so improvements to its
+ * parser apply to alerts already stored. (Written for Arc, Delta's predecessor; the
+ * "Arc capture inbox" sheet and the "arc-captured" Gmail label keep their names so
+ * existing setups carry on unchanged.)
+ *
+ * Setup (see docs/09-auto-capture.md):
+ *   1. script.google.com > New project > paste this file.
+ *   2. Run `setup` once (approve access). It creates the sheet and prints
+ *      your secret token in the log.
+ *   3. Deploy > New deployment > Web app: Execute as "Me", Who has access
+ *      "Anyone". Copy the web app URL.
+ *   4. In Delta: Money > Bank SMS capture, paste  <web app URL>?token=<token>
+ *   5. Optional: set GMAIL_QUERY below to your banks, then run `installGmailTrigger`
+ *      to also collect card alert emails.
+ *
+ * Endpoints (all need ?token=… or a `token` field):
+ *   POST text, sender[, receivedAt]  → stores one alert   (MacroDroid)
+ *   POST kind=phone, up, down        → stores the phone's first unlock and last use, HH:MM (MacroDroid)
+ *   POST kind=use, log               → stores when the phone was in use, for the Phone card (MacroDroid)
+ *   GET  ?since=<ISO>                → alerts received after `since`, newest last (Delta)
+ */
+
+const SHEET_NAME = "alerts";
+const KEEP_DAYS = 90;
+// Gmail: alert emails from your banks. Replace yourbank.com with your banks' sender domains,
+// e.g. from:(bank-one.com OR bank-two.co.in). Keep the rest of the line as it is.
+const GMAIL_QUERY = 'from:(yourbank.com) newer_than:2d -label:arc-captured';
+
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("TOKEN")) props.setProperty("TOKEN", Utilities.getUuid().replace(/-/g, ""));
+  if (!props.getProperty("SHEET_ID")) {
+    const sheet = SpreadsheetApp.create("Arc capture inbox");
+    sheet.getSheets()[0].setName(SHEET_NAME).appendRow(["id", "receivedAt", "source", "sender", "text"]);
+    props.setProperty("SHEET_ID", sheet.getId());
+  }
+  Logger.log("Your token: " + props.getProperty("TOKEN"));
+  Logger.log("Sheet: https://docs.google.com/spreadsheets/d/" + props.getProperty("SHEET_ID"));
+}
+
+function sheet_() {
+  return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getSheetByName(SHEET_NAME);
+}
+
+function authorised_(e) {
+  const token = PropertiesService.getScriptProperties().getProperty("TOKEN");
+  const given = (e && e.parameter && e.parameter.token) || "";
+  return token && given === token;
+}
+
+function json_(value) {
+  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Never stored: one-time passwords and codes (they often carry an amount too).
+const NEVER_STORE = /\bOTP\b|one[- ]time password|verification code|\bCVV\b|\bPIN\b/i;
+
+// SMS from banks and payment services: sender ids such as AX-AXISBK, VM-ICICIB-S, JD-SBIUPI-T.
+// Every message from these is kept, whatever its wording; Delta decides what is money.
+const BANK_SENDER = /AXIS|ICICI|ICIC|SBI|HDFC|KOTAK|IDFC|YESB|INDUS|BOB|BARODA|PNB|CANB|UNIONB|AUBANK|FEDB|RBLB|IOB|BOI|CENTBK|AMEX|SCBANK|CITI|HSBC|DBS|PAYTM|PHONPE|GPAY|AIRTEL|JIO|SLICE|ONECARD|CRED/i;
+// Anything else is kept only if it reads like money moving (a number and a money word).
+const MONEY_WORDS = /\b(?:debit|debited|credit|credited|spent|paid|sent|withdrawn|withdrawal|purchase|deducted|charged|txn|transaction|refund(?:ed)?|reversed|NACH|ECS|EMI|UPI)\b/i;
+
+/** Whether an SMS is worth keeping: from a bank, or reads like money moving. Never an OTP. */
+function keep_(sender, text) {
+  if (NEVER_STORE.test(text)) return false;
+  return BANK_SENDER.test(String(sender || "")) || (MONEY_WORDS.test(text) && /\d/.test(text));
+}
+
+function store_(source, sender, text, receivedAt) {
+  const body = String(text || "").trim();
+  if (!body || NEVER_STORE.test(body)) return null;
+  const id = Utilities.getUuid();
+  sheet_().appendRow([id, receivedAt || new Date().toISOString(), source, String(sender || ""), body]);
+  return id;
+}
+
+const CLOCK = /^\d{1,2}:\d{1,2}$/;
+
+/** Once a morning MacroDroid sends when the phone was first unlocked and last used the night before. */
+function phone_(p) {
+  const up = String(p.up || "").trim();
+  const down = String(p.down || "").trim();
+  if (!CLOCK.test(up)) return { ok: false, error: "up should look like 08:12" };
+  const id = store_("phone", "macrodroid", "up=" + up + (CLOCK.test(down) ? ";down=" + down : ""));
+  return { ok: Boolean(id), kept: Boolean(id), id: id };
+}
+
+// "24 08:05-08:08,24 08:27-": day of the month, unlocked, locked (nothing yet for the one in progress).
+const USE_LOG = /^[\d:,\- ]+$/;
+
+/** About once an hour MacroDroid sends the times the phone was in use since the last send. */
+function use_(p) {
+  const log = String(p.log || "").trim();
+  if (!USE_LOG.test(log)) return { ok: false, error: "log should look like 24 08:05-08:08,24 08:27-" };
+  const id = store_("phone", "macrodroid", "log=" + log);
+  return { ok: Boolean(id), kept: Boolean(id), id: id };
+}
+
+/**
+ * MacroDroid posts SMS here: every SMS is fine (keep_ drops what isn't from a
+ * bank or about money, without storing it).
+ */
+function doPost(e) {
+  if (!authorised_(e)) return json_({ ok: false, error: "bad token" });
+  const p = e.parameter || {};
+  if (p.kind === "phone") return json_(phone_(p));
+  if (p.kind === "use") return json_(use_(p));
+  if (!keep_(p.sender, String(p.text || ""))) return json_({ ok: true, kept: false });
+  const id = store_("sms", p.sender, p.text, p.receivedAt);
+  return json_({ ok: Boolean(id), kept: Boolean(id), id: id });
+}
+
+/** Delta collects alerts here. */
+function doGet(e) {
+  if (!authorised_(e)) return json_({ ok: false, error: "bad token" });
+  const since = (e.parameter && e.parameter.since) || "";
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString();
+  const rows = sheet_().getDataRange().getValues().slice(1);
+  const items = rows
+    .map(function (r) { return { id: r[0], receivedAt: new Date(r[1]).toISOString(), source: r[2], sender: r[3], text: r[4] }; })
+    .filter(function (item) { return item.id && item.receivedAt >= cutoff && (!since || item.receivedAt > since); });
+  return json_({ ok: true, items: items });
+}
+
+/** Optional: every 10 minutes, copy new bank alert emails into the inbox. */
+function collectGmail() {
+  const label = GmailApp.getUserLabelByName("arc-captured") || GmailApp.createLabel("arc-captured");
+  GmailApp.search(GMAIL_QUERY, 0, 50).forEach(function (thread) {
+    thread.getMessages().forEach(function (message) {
+      store_("email", message.getFrom(), message.getSubject() + "\n" + message.getPlainBody().slice(0, 1500), message.getDate().toISOString());
+    });
+    thread.addLabel(label);
+  });
+}
+
+function installGmailTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "collectGmail") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("collectGmail").timeBased().everyMinutes(10).create();
+}
+
+/** Keeps the sheet small: removes alerts older than KEEP_DAYS. Run monthly, or add a trigger. */
+function prune() {
+  const sheet = sheet_();
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000);
+  const rows = sheet.getDataRange().getValues();
+  for (let i = rows.length - 1; i >= 1; i--) if (new Date(rows[i][1]) < cutoff) sheet.deleteRow(i + 1);
+}

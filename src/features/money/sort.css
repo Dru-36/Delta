@@ -1,0 +1,90 @@
+/*
+ * Sorting payments: category chips and the Avoidable pill.
+ * The chips are the evening review's (.rv-chip in ../review/review.css), so each look keeps its own
+ * corners; a picked one is filled with the accent, as everything selected in Money is.
+ */
+.rv-chip.so-chip {
+  background: var(--surface);
+}
+.rv-chip.so-chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.rv-chip.so-apart {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+/* Avoidable: outlined while off, filled in the warning colour when on; the words never change. */
+.rv-chip.so-avoid {
+  padding: 0 13px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.rv-chip.so-avoid.is-on {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+  font-weight: 600;
+}
+.rv-chip.so-avoid-sm {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+
+/* A payment's category, tapped to change it. Lab at night needs a lighter blue to read as text. */
+.so-link {
+  color: var(--accent);
+}
+:root:not([data-look])[data-theme='dark'] .so-link {
+  color: #8ea4ff;
+}
+/* On Your body's orange, the page colour is too close to the red to read on it. */
+[data-look='body'] .rv-chip.so-avoid.is-on {
+  color: #ffffff;
+}
+
+/* A tag ("Portugal"): quieter than Avoidable, so a filtered list doesn't become a wall of colour. */
+.rv-chip.so-tag {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--muted);
+}
+.rv-chip.so-tag.so-avoid-sm {
+  font-size: 13px;
+}
+.rv-chip.so-tag.is-on {
+  border-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+:root:not([data-look])[data-theme='dark'] .rv-chip.so-tag.is-on {
+  border-color: #8ea4ff;
+  color: #8ea4ff;
+}
+.so-tick {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 2px solid var(--muted);
+  border-radius: 7px;
+}
+[aria-checked='true'] > .so-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+[data-look='roadwork'] .so-tick,
+[data-look='chase'] .so-tick {
+  border-radius: 3px;
+}
+[data-look='number'] .so-tick {
+  border-radius: 0;
+}

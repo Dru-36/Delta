@@ -1,0 +1,739 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Lab: a performance lab. Clinical (light, default) is the lab report: cool white graph paper, white cards,
+ * mono readings. Lab Night (dark) is the same lab after hours: graphite, glowing instruments.
+ * Colour has one job each: cobalt = act (buttons, selection) and "better" in Clinical; lime = records,
+ * and "better" at night; orange = worse. Ink carries data. No red.
+ * `--pr` is the record colour for text and strokes (readable on the ground); `--pr-fill` is the lime
+ * for record fills, with `--pr-fg` on top.
+ */
+:root {
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --surface-2: #e8ece8;
+  --fg: #0f1411;
+  --muted: #5b645e;
+  --ghost: #8c948e;
+  --line: #dce2dc;
+  --grid: rgba(15, 20, 17, 0.06);
+  --accent: #1f47d6;
+  --accent-fg: #ffffff;
+  --beat: #1f47d6;
+  --beat-fg: #ffffff;
+  --match: #5b645e;
+  --danger: #c2410c;
+  --warn: #c2410c;
+  --pr: #3f7a00;
+  --pr-fill: #c6ff3d;
+  --pr-fg: #0f1411;
+  --chart: #0f1411;
+  --chart-grid: rgba(15, 20, 17, 0.08);
+  --protein: #1f47d6;
+  --carbs: #3f7a00;
+  --fat: #c2410c;
+  --material: rgba(255, 255, 255, 0.9);
+  --scrim: rgba(15, 20, 17, 0.35);
+  --sleep: #1f47d6;
+  --sage: #9db0f0;
+  --stone: #d3dad4;
+  --rose: #f3b49a;
+  --strain: #0f1411;
+  --recovery-green: #1f47d6;
+  --recovery-yellow: #a16207;
+  --recovery-red: #c2410c;
+  /* Shadows take a dark shade of the look's own hue (green-black in Lab), never neutral black. */
+  --shade: #0f1411;
+  --shadow-float: 0 10px 30px -14px color-mix(in srgb, var(--shade) 35%, transparent);
+  --shadow-sheet: 0 -14px 40px color-mix(in srgb, var(--shade) 25%, transparent);
+  --shadow-lift: 0 6px 18px color-mix(in srgb, var(--shade) 25%, transparent);
+  --font-serif: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans:
+    'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #101412;
+  --surface: #181d1a;
+  --surface-2: #212823;
+  --fg: #eef2ee;
+  --muted: #8a948d;
+  --ghost: #5f6962;
+  --line: #2a322c;
+  --grid: rgba(238, 242, 238, 0.04);
+  --accent: #3d63ff;
+  --accent-fg: #ffffff;
+  --beat: #c6ff3d;
+  --beat-fg: #101412;
+  --match: #8a948d;
+  --danger: #ff7a45;
+  --warn: #ff7a45;
+  --pr: #c6ff3d;
+  --pr-fill: #c6ff3d;
+  --pr-fg: #101412;
+  --chart: #eef2ee;
+  --chart-grid: rgba(238, 242, 238, 0.08);
+  --protein: #3d63ff;
+  --carbs: #c6ff3d;
+  --fat: #ff7a45;
+  --material: rgba(24, 29, 26, 0.9);
+  --scrim: rgba(2, 4, 3, 0.55);
+  --sleep: #3d63ff;
+  --sage: #33437f;
+  --stone: #2c342e;
+  --rose: #7a4a36;
+  --strain: #eef2ee;
+  --recovery-green: #c6ff3d;
+  --recovery-yellow: #e3b341;
+  --recovery-red: #ff7a45;
+  --shade: #020403;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-ghost: var(--ghost);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-beat: var(--beat);
+  --color-beat-fg: var(--beat-fg);
+  --color-match: var(--match);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-pr: var(--pr);
+  --color-pr-fill: var(--pr-fill);
+  --color-pr-fg: var(--pr-fg);
+  --color-chart: var(--chart);
+  --color-chart-grid: var(--chart-grid);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-fat: var(--fat);
+  --color-sleep: var(--sleep);
+  --color-strain: var(--strain);
+  --color-recovery-green: var(--recovery-green);
+  --color-recovery-yellow: var(--recovery-yellow);
+  --color-recovery-red: var(--recovery-red);
+  --color-sage: var(--sage);
+  --color-stone: var(--stone);
+  --color-rose: var(--rose);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+/* Nothing scrolls sideways: a guard behind the fixes (tests/e2e/no-sideways.spec.ts finds real offenders). */
+body,
+#root {
+  overflow-x: clip;
+}
+::selection {
+  background: color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--fg);
+}
+/* The lab bench: a faint 20 px graph-paper grid behind everything. */
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+/* Short titles break into even lines; paragraphs avoid a lone last word. The longhand, in the base layer, so
+   `whitespace-nowrap` and `truncate` still win (the `text-wrap` shorthand would reset them to wrap). */
+@layer base {
+  /* Never lose the focus ring: one accent outline for keyboard focus, which a utility may restyle but not remove. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3,
+  .display,
+  .large-title,
+  .serif {
+    text-wrap-style: balance;
+  }
+  p {
+    text-wrap-style: pretty;
+  }
+}
+
+.tabular,
+.font-data {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+.font-display {
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+  text-transform: none;
+}
+
+/* Titles and figures: Barlow Condensed, heavy italic, like a race number. Titles are upper case. */
+.large-title,
+.display,
+.serif,
+.figure {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.large-title,
+.display,
+.serif {
+  text-transform: uppercase;
+}
+.large-title {
+  font-size: 2.5rem;
+}
+.display {
+  font-size: 3.25rem;
+}
+/* The one sentence that interprets a screen (was a serif italic line): Inter, semibold, sentence case. */
+.serif.italic {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  line-height: 1.35;
+  text-transform: none;
+}
+/* Labels above figures and sections read like instrument readings: mono, upper case. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+/* Code-like text: a slashed zero, so 0 never reads as O (JetBrains Mono's zero feature). Mono figures are already
+   one width; tabular-nums keeps Inter fallbacks lined up too. Lab's eyebrows are mono; the other looks' are not. */
+.mono,
+code,
+kbd,
+samp,
+:root:not([data-look]) .eyebrow {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.section-label {
+  padding-inline: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  color: var(--muted);
+}
+
+.segment {
+  background: var(--surface-2);
+}
+/* Tabs and segments are buttons too: their labels never wrap. */
+.segment,
+.hb-tabs {
+  white-space: nowrap;
+}
+/* Selected is filled cobalt, as tabs and chips are. */
+.segment-on {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.press:active {
+  transform: scale(0.97);
+}
+/* Time out of bed on the sleep timeline: hatched, so it reads apart from every stage. */
+.night-hatch {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--fg) 30%, transparent) 0 2px,
+    transparent 2px 5px
+  );
+}
+
+/*
+ * Grows a 36 px control's tap area to 44 px without moving anything. Needs 8 px of clear
+ * space to its neighbours (4 px each side); `hit-y` grows it vertically only.
+ */
+.hit,
+.hit-y {
+  position: relative;
+}
+.hit::after,
+.hit-y::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.hit-y::after {
+  inset-inline: 0;
+}
+
+.material {
+  background: var(--material);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+/* The tab bar floats clear of the page's edges and the home indicator; a cobalt pill sits under the current tab. */
+.tabbar {
+  position: relative;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-float);
+}
+.dock-tab {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  outline-offset: -2px;
+}
+.dock-pill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 13px;
+  background: var(--accent);
+}
+/* Ask: a rounded square beside the bar, in the ink of the look. */
+.ask-btn {
+  position: relative;
+  border-radius: 18px;
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: var(--shadow-float);
+}
+/* A dock button's name: on press and hold, on hover with a mouse, and on keyboard focus. */
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px) scale(0.96);
+  transform-origin: 50% 100%;
+}
+.dock-hold > .dock-tip,
+.dock-hint:focus-visible > .dock-tip {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dock-hint:hover > .dock-tip {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+  .dock-tab:not([aria-current]):hover {
+    color: var(--fg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock-pill {
+    transition: transform 320ms cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+  .dock-tab {
+    transition: color 160ms ease-out;
+  }
+  .dock-tip {
+    transition:
+      opacity 120ms ease-out,
+      transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* An icon's quiet tile: the well's tone, or a faint wash of the item's own colour. */
+.icon-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.icon-tile-tint {
+  background: color-mix(in oklab, var(--tile) 7%, var(--surface-2));
+  color: color-mix(in oklab, var(--tile) 38%, var(--fg));
+}
+/* On a panel that is always dark (Today's verdict tile), whatever the theme. */
+.icon-tile-night {
+  background: #212823;
+  color: #a9b3ac;
+}
+.icon-tile-night.icon-tile-tint {
+  background: color-mix(in oklab, var(--tile) 20%, #171c19);
+  color: color-mix(in oklab, var(--tile) 45%, #eef2ee);
+}
+/* A paused habit's icon: an outline, on whatever it sits on. Outranks each look's own tile. */
+.icon-tile.icon-tile-paused.icon-tile-paused {
+  border: 1.5px dashed color-mix(in srgb, currentColor 60%, transparent);
+  background: transparent;
+  color: var(--muted);
+}
+.icon-tile-night.icon-tile-paused.icon-tile-paused {
+  color: #a9b3ac;
+}
+/* Time off, and what it pauses: dashed all round. */
+.day-off.day-off.day-off.day-off {
+  padding-left: 16px;
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+/* The ground fades in behind the dock on an eased curve (no hard band where a linear fade starts). */
+.dock-scrim {
+  background: linear-gradient(
+    to top,
+    var(--bg) 65%,
+    color-mix(in srgb, var(--bg) 96.2%, transparent) 69.4%,
+    color-mix(in srgb, var(--bg) 85.4%, transparent) 73.8%,
+    color-mix(in srgb, var(--bg) 69.1%, transparent) 78.1%,
+    color-mix(in srgb, var(--bg) 50%, transparent) 82.5%,
+    color-mix(in srgb, var(--bg) 30.9%, transparent) 86.9%,
+    color-mix(in srgb, var(--bg) 14.6%, transparent) 91.3%,
+    color-mix(in srgb, var(--bg) 3.8%, transparent) 95.6%,
+    transparent
+  );
+}
+/* The coach sentence's 4 px accent bar. The text keeps the card's 16 px line: the bar takes 3 px of the padding.
+   Roadwork and the Chase draw every card's border their own way, so they keep the full padding. */
+.coach-bar {
+  border-left: 4px solid var(--accent);
+  padding-left: 13px;
+}
+[data-look] .coach-bar {
+  padding-left: 16px;
+}
+/* A quotation whose opening mark hangs in the margin, so the words line up with the text around them. */
+.hang-quote {
+  position: relative;
+}
+.hang-quote > .hang-mark {
+  position: absolute;
+  right: 100%;
+}
+
+/* Sheets move with a spring in useSheetMotion, which also handles reduced motion. */
+.sheet-panel {
+  will-change: transform;
+}
+
+/*
+ * View transitions: tab switches (NavLink viewTransition) and withViewTransition crossfade
+ * the page quickly. The bottom chrome has its own name so it holds still instead of fading.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+.vt-chrome {
+  view-transition-name: chrome;
+}
+/* Only the live chrome shows, so the dock's pill slides instead of cross-fading with its old self. */
+::view-transition-old(chrome) {
+  display: none;
+}
+::view-transition-new(chrome) {
+  animation: none;
+}
+
+/* A dial's arc fills with a short spring (a touch of overshoot) when it appears. */
+.dial-arc {
+  transition: stroke-dashoffset 750ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+/* Pulse Age orb: a very slow breath, only when motion is welcome. */
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.018);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-breathe {
+    transform-origin: 50% 50%;
+    animation: orb-breathe 9s ease-in-out infinite;
+  }
+}
+
+/* The body map as a still picture (MuscleFigures.tsx). */
+.mf-body {
+  fill: color-mix(in srgb, var(--fg) 17%, var(--surface));
+}
+.mf-muscle {
+  fill: var(--hb-won, var(--pr));
+  stroke: var(--bg);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.mf-muscle:not([fill-opacity='0']).mf-dim {
+  opacity: 0.22;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mf-muscle {
+    transition:
+      opacity 180ms ease-out,
+      fill-opacity 180ms ease-out;
+  }
+}
+
+/* The Delta mark coming together (MarkAssemble): each face slides in from its own side. */
+@keyframes mark-left {
+  from {
+    opacity: 0;
+    transform: translate(-46px, 18px) rotate(-14deg);
+  }
+}
+@keyframes mark-right {
+  from {
+    opacity: 0;
+    transform: translate(46px, 18px) rotate(14deg);
+  }
+}
+/* A cold open (app/Welcome.tsx): the mark joins over its name, moves up to make room for the day, and the
+   whole sheet lifts off Today. With no day to show, the sheet fades after the name. */
+@keyframes launch-lift {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes launch-mark-up {
+  to {
+    transform: translateY(-19svh) scale(0.5);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A streak going up slides into place from below (RollUp). */
+@keyframes roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+/* A tick landing: its fill springs out and a few small facets fly off it (Tick in HabitControls.tsx). */
+@keyframes tick-shard {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-13px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(var(--d)) scale(1);
+  }
+}
+.tick-shard {
+  position: absolute;
+  top: calc(50% - 3px);
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  background: var(--pr-fill);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.tick-shard:nth-of-type(even) {
+  background: var(--accent);
+}
+.lab-win {
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+}
+/* One pass of light over a new record. */
+@keyframes sheen {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+.sheen::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.06) 28%,
+    rgb(255 255 255 / 0.2) 36%,
+    rgb(255 255 255 / 0.36) 44%,
+    rgb(255 255 255 / 0.42) 50%,
+    rgb(255 255 255 / 0.36) 56%,
+    rgb(255 255 255 / 0.2) 64%,
+    rgb(255 255 255 / 0.06) 72%,
+    transparent 80%
+  );
+  transform: translateX(-110%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mark-join > g {
+    transform-box: view-box;
+    transform-origin: 50% 80%;
+  }
+  .mark-join > .mark-l {
+    animation: mark-left 460ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  }
+  .mark-join > .mark-r {
+    animation: mark-right 460ms 50ms cubic-bezier(0.2, 0.9, 0.25, 1.12) both;
+  }
+  .launch-fade {
+    animation: fade-out 240ms ease-in both;
+  }
+  .launch-lift {
+    animation: launch-lift 380ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  }
+  .launch-day .launch-mark {
+    animation: launch-mark-up 380ms cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  .launch-day .launch-title {
+    animation: fade-out 160ms ease-in both;
+  }
+  /* --d is each row's own delay: a delay utility would lose to this shorthand. */
+  .launch-row {
+    animation: rise-in 300ms var(--d, 0ms) ease-out both;
+  }
+  .launch-figure {
+    animation: roll-up 460ms var(--d, 0ms) cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .launch-name {
+    animation: rise-in 280ms 180ms ease-out both;
+  }
+  .lab-win {
+    animation: fade-in 260ms 420ms ease-out both;
+  }
+  .lab-win .mark-l {
+    animation-duration: 640ms;
+    animation-delay: 500ms;
+  }
+  .lab-win .mark-r {
+    animation-duration: 640ms;
+    animation-delay: 560ms;
+  }
+  .lab-win-rise {
+    animation: rise-in 300ms var(--d, 940ms) ease-out both;
+  }
+  .roll-up {
+    animation: roll-up 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .tick-fill {
+    transition: scale 340ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .tick-shard {
+    animation: tick-shard 560ms cubic-bezier(0.15, 0.7, 0.3, 1) both;
+  }
+  .sheen::after {
+    animation: sheen 1100ms 320ms cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial-arc {
+    transition: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+  .press,
+  .press:active {
+    transition: none;
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .material,
+  .tabbar {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .material,
+  .tabbar {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .tabbar {
+    outline: 1px solid var(--fg);
+  }
+}
+
+/* The four other looks' display faces are wider than Lab's: on a small phone the rating bar gives way. */
+@media (max-width: 380px) {
+  [data-look]:not([data-look='lab']) .rating-bar {
+    width: 46px;
+  }
+}
+[data-look]:not([data-look='lab']) .monitor-line {
+  padding-left: 12px;
+}
+
+/* The trophies page is drawn in the dojo's inks. Any other look that opens it lends its own. */
+:where(:root) {
+  --ink: var(--fg);
+  --ink-soft: var(--muted);
+  --dash: var(--line);
+  --paper: var(--bg);
+  --red: var(--danger);
+}

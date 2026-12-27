@@ -1,0 +1,81 @@
+/* Empty screens: quiet two-tone drawings made of the look's own tokens, and a gentle staggered rise. */
+.es-art {
+  --es-a: color-mix(in srgb, var(--accent) 72%, var(--surface));
+  --es-b: color-mix(in srgb, var(--accent) 34%, var(--surface));
+  --es-c: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --es-l: color-mix(in srgb, var(--muted) 55%, transparent);
+  overflow: visible;
+}
+.es-art .es-a {
+  fill: var(--es-a);
+}
+.es-art .es-b {
+  fill: var(--es-b);
+}
+.es-art .es-c {
+  fill: var(--es-c);
+}
+.es-art .es-ground {
+  fill: var(--fg);
+  opacity: 0.07;
+}
+.es-art .es-line,
+.es-art .es-stroke,
+.es-art .es-mark {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.es-art .es-line {
+  stroke: var(--es-l);
+  stroke-width: 1.5;
+}
+.es-art .es-stroke {
+  stroke: var(--es-a);
+  stroke-width: 3;
+}
+/* The one thin highlight, in the look's record colour. */
+.es-art .es-mark {
+  stroke: var(--pr);
+  stroke-width: 2.5;
+}
+
+/* Roadwork: drawn in ink, with square corners. */
+[data-look='roadwork'] .es-art {
+  --es-a: color-mix(in srgb, var(--accent) 82%, var(--surface));
+  --es-b: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  --es-c: var(--surface);
+  --es-l: color-mix(in srgb, var(--fg) 70%, transparent);
+}
+[data-look='roadwork'] .es-art .es-a,
+[data-look='roadwork'] .es-art .es-b,
+[data-look='roadwork'] .es-art .es-c {
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+}
+[data-look='roadwork'] .es-art rect {
+  rx: 0;
+}
+
+@keyframes es-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* `backwards`, so the button's own press transform works once it has risen. */
+  .es > * {
+    animation: es-rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .es > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .es > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .es > :nth-child(4) {
+    animation-delay: 200ms;
+  }
+}

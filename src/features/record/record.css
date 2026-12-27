@@ -1,0 +1,60 @@
+/*
+ * The Record tab's report card and year in pixels, in Lab. They take the Habits tab's colours
+ * (--hb-won, --hb-miss, --hb-off and the cell radius from ../habits/focus.css) and the theme's
+ * --danger for a lost day; the other looks restyle these classes in their own CSS
+ * (themes/<look>/).
+ */
+
+/* Days won, set large and light. */
+.rc-fig {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 56px;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* A row's figure. */
+.rc-val {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.rc-good {
+  color: var(--hb-won);
+}
+.rc-bad {
+  color: var(--danger);
+}
+
+/* Six periods of a metric: a quiet line, the current period a dot. */
+.rc-spark {
+  fill: none;
+  stroke: color-mix(in srgb, var(--fg) 30%, transparent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rc-spark-dot {
+  fill: var(--hb-won);
+}
+
+/* A day in the year: won, lost, paused (or nothing due, or nothing logged), still to come. */
+.rc-cell-won {
+  background: var(--hb-won);
+}
+.rc-cell-lost {
+  background: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.rc-cell-rest {
+  background: var(--hb-miss);
+}
+.rc-cell-future {
+  background: var(--hb-off);
+}

@@ -1,0 +1,166 @@
+/*
+ * The evening review, in Lab: a light display title, habits as
+ * rows on hairlines with round ✕ / ✓ toggles, and one sentence for why. Colours come from the Habits
+ * tab (--hb-won, --hb-on-won in ../habits/focus.css) and the theme's --danger for a miss. The other
+ * looks restyle these classes in their own CSS (themes/<look>/).
+ */
+
+.rv-title {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+}
+.rv-row {
+  border-top: 1px solid var(--line);
+}
+
+/* ✕ and ✓: round, outlined while off, filled when on. */
+.rv-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    transform 100ms ease-out;
+}
+.rv-toggle:active,
+.rv-step:active,
+.rv-chip:active {
+  transform: scale(0.95);
+}
+.rv-toggle-miss.is-on {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+}
+.rv-toggle-done.is-on {
+  border-color: var(--hb-won);
+  background: var(--hb-won);
+  color: var(--hb-on-won);
+}
+.rv-more[aria-pressed='true'] {
+  color: var(--fg);
+  background: var(--hb-off);
+}
+
+/* An amount habit's stepper. */
+.rv-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--fg);
+}
+
+/* A waiting habit's progress: a hairline track. */
+.rv-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--hb-miss);
+}
+.rv-track > div {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--hb-won);
+}
+
+/* The sentence, large and light; habits in medium, the reason underlined in the won colour. */
+.rv-say {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+.rv-say b {
+  font-weight: 600;
+}
+.rv-say u {
+  text-decoration-color: var(--hb-won);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  /* One unbroken line under "slept badly", not gaps around p and y. */
+  text-decoration-skip-ink: none;
+}
+.rv-say-q {
+  color: var(--muted);
+}
+
+/* Where the guess came from: a small glowing dot. */
+.rv-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--hb-won);
+  box-shadow: 0 0 8px var(--hb-won);
+}
+
+.rv-chips {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rv-chips::-webkit-scrollbar {
+  display: none;
+}
+.rv-chip {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--fg);
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    transform 100ms ease-out;
+}
+.rv-chip.is-on {
+  border-color: var(--hb-won);
+  background: var(--hb-won);
+  color: var(--hb-on-won);
+}
+.rv-chip-more {
+  color: var(--muted);
+  border-style: dashed;
+}
+.rv-chip-sm {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.rv-done {
+  border-bottom: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-toggle,
+  .rv-chip {
+    transition: none;
+  }
+}

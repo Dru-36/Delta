@@ -1,0 +1,443 @@
+/*
+ * One number: a scoreboard for a life. Today is five full screens, each one flat colour with one figure
+ * you can read across a room. The other tabs are white with flat, square panels. Light only
+ * (src/app/theme.ts). Everything sits under [data-look='number'] or .nm-, so no other look sees a rule
+ * of it. The screens are src/features/today/NumberToday.tsx.
+ * Unlayered on purpose: these rules beat Tailwind's utilities, which live in a layer.
+ */
+[data-look='number'] {
+  --navy: #22307f;
+  --yolk: #f6c62d;
+  --red: #d63420;
+  --mango: #ff8d1c;
+  --pine: #0d6446;
+  --bg: #ffffff;
+  --surface: #f1efec;
+  --surface-2: #e3dfd9;
+  --fg: #121212;
+  --muted: #555555;
+  --ghost: #8a8782;
+  --line: #d9d5ce;
+  --grid: transparent;
+  --accent: #121212;
+  --accent-fg: #ffffff;
+  --beat: var(--pine);
+  --beat-fg: #ffffff;
+  --match: var(--muted);
+  --danger: #b3261a;
+  --warn: #b3261a;
+  --pr: var(--pine);
+  --pr-fill: #121212;
+  --pr-fg: #ffffff;
+  --chart: #121212;
+  --chart-grid: rgba(18, 18, 18, 0.1);
+  --protein: var(--red);
+  --carbs: var(--navy);
+  --fat: var(--mango);
+  --material: rgba(255, 255, 255, 0.95);
+  --scrim: rgba(18, 18, 18, 0.55);
+  --sleep: var(--navy);
+  --sage: #7d88c9;
+  --stone: #d9d5ce;
+  --rose: var(--mango);
+  --strain: var(--red);
+  --recovery-green: var(--pine);
+  --recovery-yellow: var(--yolk);
+  --recovery-red: var(--red);
+  --font-serif: 'Antonio', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --shade: #121212;
+  /* Square, all the way down. */
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  color-scheme: light;
+}
+/* :root too, to outrank focus.css's :root defaults whatever the load order. */
+:root[data-look='number'] {
+  --hb-won: var(--pine);
+  --hb-on-won: #ffffff;
+  --hb-pb: var(--red);
+  --hb-cell-r: 0;
+}
+
+/* Titles and figures: Antonio, tall and upright. Its commas hang low, so lines keep some air. */
+[data-look='number'] .large-title,
+[data-look='number'] .display,
+[data-look='number'] .serif,
+[data-look='number'] .figure {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: none;
+}
+[data-look='number'] .serif.italic {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.35;
+}
+[data-look='number'] .eyebrow {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-look='number'] .hb-mid {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+[data-look='number'] .ink-card {
+  border-color: transparent;
+}
+[data-look='number'] .ink-btn,
+[data-look='number'] .ink-btn-2 {
+  border-radius: 0;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-look='number'] .coach-bar {
+  border-left: 0;
+}
+[data-look='number'] .icon-tile {
+  border-radius: 0;
+  background: transparent;
+  color: var(--fg);
+}
+[data-look='number'] .tabbar,
+[data-look='number'] .ask-btn {
+  border: 0;
+  border-radius: 6px;
+}
+[data-look='number'] .dock-pill,
+[data-look='number'] .dock-tab {
+  border-radius: 3px;
+}
+[data-look='number'] .dock-tip {
+  border-radius: 0;
+}
+[data-look='number'] .hb-tick {
+  border-width: 2px;
+  border-color: var(--fg);
+}
+
+/* ---- Today: a screen a subject ---- */
+[data-look='number'] main:has(.nm-pages) {
+  padding: 0 !important;
+  scroll-snap-type: y mandatory;
+}
+/* The colours run to the foot of the screen, under a dock that floats on them. */
+[data-look='number'] main:has(.nm-pages) ~ .vt-chrome .dock-scrim {
+  background: none;
+}
+.nm-page {
+  --pad: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  min-height: 100svh;
+  padding: max(env(safe-area-inset-top), 24px) var(--pad) calc(var(--chrome, 88px) + 16px);
+  scroll-snap-align: start;
+  background: var(--bg);
+  color: var(--fg);
+}
+/* Cards on a coloured page lose their panel: a hairline and the page's own ink. */
+.nm-page .ink-card:not([role='dialog'] *) {
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 2px solid var(--line);
+  background: transparent;
+}
+.nm-page > section:not(.ink-card) {
+  margin-top: 0;
+}
+.nm-page .hb-tick {
+  border-color: currentColor;
+}
+.nm-lead {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* As wide as the page allows for its length (--n figures), never taller than its share of the screen. */
+.nm-big {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: min(212px, 27svh, calc((min(100vw, 480px) - 2 * var(--pad)) / (var(--n) * 0.47)));
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+/* A comma hangs below the line: keep it off the words underneath. */
+.nm-big-comma {
+  margin-bottom: 0.1em;
+}
+.nm-big-tall {
+  font-size: min(320px, 38svh, calc((min(100vw, 480px) - 2 * var(--pad)) / (var(--n) * 0.47)));
+  line-height: 1.06;
+}
+.nm-line {
+  border-top: 2px solid var(--line);
+}
+
+/* Sleep, recovery and strain: three bands that fill the first screen. */
+.nm-bands {
+  gap: 0;
+  justify-content: stretch;
+  padding: 0;
+}
+.nm-band {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 20px;
+}
+.nm-band-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.nm-band-fig {
+  font-family: var(--font-serif);
+  font-size: min(124px, 15svh);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.nm-band-fig[data-none='true'] {
+  font-size: 48px;
+}
+.nm-unit {
+  font-size: 0.4em;
+  letter-spacing: 0;
+}
+.nm-sleep {
+  --fg: #ffffff;
+  --muted: #dfe3ff;
+  --line: transparent;
+  --surface: #34429a;
+  --surface-2: #34429a;
+  --accent: #ffffff;
+  --pr-fill: #ffffff;
+  --pr-fg: var(--navy);
+  flex-grow: 1.45;
+  justify-content: space-between;
+  padding-top: max(env(safe-area-inset-top), 20px);
+  background: var(--navy);
+  color: #ffffff;
+}
+.nm-recovery {
+  --accent: #1f1700;
+  background: var(--yolk);
+  color: #1f1700;
+}
+.nm-strain {
+  --accent: #ffffff;
+  flex: none;
+  padding-bottom: calc(var(--chrome, 88px) + 12px);
+  background: var(--red);
+  color: #ffffff;
+}
+
+.nm-day {
+  --muted: #444444;
+}
+.nm-habit {
+  border: 2px solid var(--fg);
+}
+.nm-habit-auto {
+  border-style: dashed;
+}
+.nm-habit-paused {
+  border: 1.5px dashed color-mix(in srgb, var(--fg) 45%, transparent);
+  color: var(--muted);
+}
+.nm-habit[data-done='true'] {
+  border-style: solid;
+  background: var(--fg);
+  color: var(--bg);
+}
+.nm-fuel {
+  --bg: var(--mango);
+  --fg: #241000;
+  --muted: #4d2a00;
+  --line: #b85e05;
+  --accent: #241000;
+  --surface-2: #dd7405;
+  --beat: #241000;
+  --warn: #6b0f05;
+  --protein: #241000;
+  --carbs: #ffffff;
+  --fat: #6b2f00;
+}
+.nm-work {
+  --bg: var(--red);
+  --fg: #ffffff;
+  --muted: #ffffff;
+  --ghost: #ffd2ca;
+  --line: #f0705f;
+  --accent: #ffffff;
+  --accent-fg: #a01e0e;
+  --surface: transparent;
+  --surface-2: #b32614;
+  --beat: #ffffff;
+  --pr: #ffffff;
+  --danger: #ffffff;
+}
+.nm-life {
+  --bg: var(--pine);
+  --fg: #ffffff;
+  --muted: #cfe8dd;
+  --ghost: #9cc7b5;
+  --line: #3f8a6d;
+  --accent: #ffffff;
+  --accent-fg: var(--pine);
+  --surface: transparent;
+  --surface-2: #0a4f37;
+  --beat: #ffffff;
+  --warn: #ffffff;
+  --danger: #ffd9d2;
+  --pr: #ffffff;
+  --pr-fill: #ffffff;
+  --hb-won: #ffffff;
+}
+/* A sheet opened from a coloured page is an ordinary sheet. */
+[data-look='number'] :is(.nm-page, .hb-card) [role='dialog'] {
+  --bg: #ffffff;
+  --surface: #f1efec;
+  --surface-2: #e3dfd9;
+  --fg: #121212;
+  --muted: #555555;
+  --line: #d9d5ce;
+  --accent: #121212;
+  --accent-fg: #ffffff;
+  --pr: var(--pine);
+  --pr-fill: #121212;
+  --pr-fg: #ffffff;
+  --danger: #b3261a;
+  --warn: #b3261a;
+  color: #121212;
+}
+
+/* ---- The other tabs ---- */
+[data-look='number'] .hb-card {
+  --fg: #ffffff;
+  --muted: #ffffff;
+  --line: #f0705f;
+  --surface: var(--red);
+  --surface-2: #b32614;
+  --accent: #ffffff;
+  --accent-fg: #a01e0e;
+  --pr: #ffffff;
+  --pr-fill: #ffffff;
+  --pr-fg: var(--red);
+  --hb-won: #ffffff;
+  --hb-pb: #ffffff;
+  --hb-miss: #b32614;
+  --hb-off: #c42c19;
+  border: 0;
+  border-radius: 0;
+  background: var(--red);
+  color: #ffffff;
+}
+[data-look='number'] .hb-tile {
+  border-radius: 0;
+}
+[data-look='number'] .hb-bar,
+[data-look='number'] .tr-bar {
+  border-radius: 0;
+}
+[data-look='number'] .hb-big {
+  font-weight: 700;
+  font-size: 118px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+[data-look='number'] .hb-big-detail {
+  font-size: 92px;
+}
+[data-look='number'] .tr-fig,
+[data-look='number'] .rc-fig {
+  font-weight: 700;
+  font-size: 68px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+[data-look='number'] .mn-fig {
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+[data-look='number'] .mn-fig.mn-fig-long {
+  font-size: 38px;
+}
+[data-look='number'] .rc-val {
+  font-weight: 700;
+}
+[data-look='number'] .rv-title {
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1.12;
+}
+[data-look='number'] .rv-say,
+[data-look='number'] .ws-lead {
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.25;
+}
+[data-look='number'] .rv-say b,
+[data-look='number'] .ws-lead b {
+  font-weight: 700;
+}
+[data-look='number'] .rv-toggle,
+[data-look='number'] .rv-step,
+[data-look='number'] .rv-chip,
+[data-look='number'] .rv-track,
+[data-look='number'] .rv-track > div {
+  border-radius: 0;
+}
+[data-look='number'] .ws-fig {
+  font-weight: 700;
+  line-height: 1.12;
+}
+[data-look='number'] .lab-win {
+  --pr: #ffffff;
+  --muted: #cfe8dd;
+  --accent: #ffffff;
+  --accent-fg: var(--pine);
+  background: var(--pine);
+  color: #ffffff;
+}
+
+/* Streak medals: a flat red square. */
+[data-look='number'] .medal-on {
+  color: #ffffff;
+}
+[data-look='number'] .medal-on > svg:first-child .medal-a {
+  fill: var(--red);
+}
+[data-look='number'] .medal-on .medal-edge {
+  stroke: var(--red);
+}
+
+/* On the green win screen the mark is white, lit from the left. */
+[data-look='number'] .lab-win .mark-join linearGradient:nth-of-type(1) stop {
+  stop-color: #ffffff;
+}
+[data-look='number'] .lab-win .mark-join linearGradient:nth-of-type(2) stop {
+  stop-color: #b5d3c5;
+}
+[data-look='number'] .lab-win .mark-join path[stroke='#c6ff3d'] {
+  stroke: var(--yolk);
+}

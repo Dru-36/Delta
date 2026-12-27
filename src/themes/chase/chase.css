@@ -1,0 +1,479 @@
+/*
+ * The Chase: the hand-painted scoreboard at an old ground. Dark board green, bone-white frame, tin plates
+ * on pins, and one red for what is still needed. All art is drawn here; nothing is copied from a team,
+ * player or league. Everything sits under [data-look='chase'] or .ch-, so no other look sees a rule of
+ * it. Dark only (src/app/theme.ts).
+ * Unlayered on purpose: these rules beat Tailwind's utilities, which live in a layer.
+ */
+[data-look='chase'] {
+  --ground: #1d2b26;
+  --board: #14201b;
+  --panel: #14201b;
+  --rail: #3a4f46;
+  --rail-2: #546a60;
+  --frame: #e9e6d8;
+  --chalk: #f4f3ea;
+  --chalk-soft: #b7c7bd;
+  --chalk-dim: #d5ddd4;
+  --need: #cf4430;
+  --need-text: #ff8a73;
+  --short: #ff8a73;
+  --bg: var(--ground);
+  --surface: var(--panel);
+  --surface-2: #2a3b34;
+  --fg: var(--chalk);
+  --muted: var(--chalk-soft);
+  --ghost: #7f958a;
+  --line: var(--rail);
+  --grid: transparent;
+  --accent: var(--need-text);
+  --accent-fg: var(--board);
+  --beat: var(--chalk);
+  --beat-fg: var(--board);
+  --match: var(--chalk-soft);
+  --danger: var(--short);
+  --warn: var(--short);
+  --pr: var(--chalk);
+  --pr-fill: var(--chalk);
+  --pr-fg: var(--board);
+  --chart: var(--chalk);
+  --chart-grid: rgba(244, 243, 234, 0.1);
+  --protein: var(--chalk);
+  --carbs: #e2503a;
+  --fat: #93a69b;
+  --material: rgba(14, 23, 19, 0.94);
+  --scrim: rgba(6, 11, 9, 0.62);
+  --sleep: var(--chalk);
+  --sage: #93a69b;
+  --stone: var(--rail);
+  --rose: #a4532e;
+  --strain: var(--chalk);
+  --recovery-green: var(--chalk);
+  --recovery-yellow: #e2503a;
+  --recovery-red: #e2503a;
+  --font-serif:
+    'Staatliches One', 'Staatliches', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  /* Shadows are a darker board, not neutral black. */
+  --shade: #060b09;
+  color-scheme: dark;
+}
+/* :root too, to outrank focus.css's :root defaults whatever the load order. */
+:root[data-look='chase'] {
+  --hb-pb: var(--need-text);
+  --hb-miss: #31443b;
+  --hb-cell-r: 1px;
+}
+[data-look='chase'] ::selection {
+  background: rgba(226, 80, 58, 0.5);
+}
+
+/* Titles and figures: sign-painter's capitals. The face has one weight. */
+[data-look='chase'] .large-title,
+[data-look='chase'] .display,
+[data-look='chase'] .serif,
+[data-look='chase'] .figure {
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+[data-look='chase'] .serif.italic {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  line-height: 1.35;
+}
+[data-look='chase'] .eyebrow {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+[data-look='chase'] .hb-mid {
+  font-weight: 400;
+}
+
+[data-look='chase'] .ink-card {
+  border-radius: 4px;
+}
+[data-look='chase'] .coach-bar {
+  border-left-width: 1px;
+}
+[data-look='chase'] .ink-btn,
+[data-look='chase'] .ink-btn-2 {
+  border-radius: 4px;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+[data-look='chase'] .ink-btn {
+  background: var(--need);
+  color: #ffffff;
+}
+[data-look='chase'] .tabbar {
+  --accent: var(--need);
+  --accent-fg: #ffffff;
+  border-radius: 8px;
+  background: #0e1713;
+}
+[data-look='chase'] .dock-pill,
+[data-look='chase'] .dock-tab {
+  border-radius: 4px;
+}
+[data-look='chase'] .ask-btn {
+  border-radius: 8px;
+  background: var(--chalk);
+  color: var(--board);
+}
+[data-look='chase'] .icon-tile {
+  border-radius: 3px;
+}
+
+/* ---- The Chase's own pieces (src/features/game) ---- */
+.ch-t {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.ch-k {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--chalk-soft);
+}
+.ch-need {
+  color: var(--need-text);
+}
+.ch-short {
+  color: var(--short);
+}
+.ch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* The same 16 px inset as every other card, so text lines up down the page. */
+  padding: 16px;
+  border: 1px solid var(--rail);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.ch-well {
+  border-radius: 3px;
+  background: var(--ground);
+}
+.ch-rule {
+  border-top: 1px solid var(--rail);
+}
+/* The board: a bone-white frame round dark paint. */
+.ch-board {
+  position: relative;
+  padding: 12px;
+  border: 5px solid var(--frame);
+  border-radius: 3px;
+  background: var(--board);
+}
+.ch-row {
+  display: grid;
+  grid-template-columns: 84px auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  min-height: 56px;
+}
+.ch-row-link:focus-visible {
+  outline-offset: 3px;
+}
+/* Tin plates: a pin at the top, a painted lower lip, one hung a little crooked. */
+.ch-plates {
+  display: inline-flex;
+  gap: 4px;
+}
+.ch-plates > i {
+  position: relative;
+  min-width: 31px;
+  height: 46px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--chalk);
+  box-shadow:
+    0 3px 0 rgba(6, 11, 9, 0.6),
+    inset 0 -3px 0 #d5d2c2;
+  color: var(--board);
+  font-family: var(--font-serif);
+  font-size: 38px;
+  font-style: normal;
+  line-height: 48px;
+  text-align: center;
+}
+.ch-plates > i::before {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--board);
+  content: '';
+}
+.ch-plates > i:nth-child(2) {
+  transform: rotate(1.6deg);
+}
+.ch-plates > .ch-point {
+  min-width: 14px;
+}
+.ch-plates > .ch-point::before {
+  display: none;
+}
+.ch-plates-red > i {
+  background: var(--need);
+  box-shadow:
+    0 3px 0 rgba(6, 11, 9, 0.6),
+    inset 0 -3px 0 #a83322;
+  color: #ffffff;
+}
+.ch-plates-big > i {
+  min-width: 54px;
+  height: 70px;
+  font-size: 58px;
+  line-height: 73px;
+}
+/* The ground behind the board: a strip of sky under the date, then the roof. */
+.ch-hero {
+  position: relative;
+  padding-top: 10px;
+}
+.ch-roof {
+  display: block;
+  height: 30px;
+  margin: 0 -12px -8px;
+  background: #a4532e;
+  box-shadow: inset 0 -6px #7f3c1e;
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+}
+[data-look='chase'] .today-bar {
+  --fg: #12241c;
+  --muted: #12241c;
+  --line: transparent;
+  --surface: #f4f3ea;
+  --accent: #12241c;
+  position: relative;
+  color: #12241c;
+}
+/* The sky runs to the edges of the screen and under the status bar. */
+[data-look='chase'] .today-bar::before {
+  position: absolute;
+  z-index: -1;
+  inset: -200px -16px -34px;
+  background: #9cc9e8;
+  content: '';
+}
+.ch-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 1px;
+  background: #31443b;
+}
+.ch-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 1px;
+  background: var(--chalk);
+}
+/* A habit on the day's board: a hung plate once done, a bare hook until then. */
+.ch-chip {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 1.5px solid var(--rail-2);
+  border-radius: 3px;
+}
+.ch-chip[data-done='true'] {
+  border-color: var(--chalk);
+  background: var(--chalk);
+  color: var(--board);
+}
+/* Paused: a dashed outline and a dim mark. */
+.ch-chip[data-paused] {
+  border-style: dashed;
+  color: var(--chalk-soft);
+}
+.ch-ball {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 3px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+}
+.ch-ball[data-done='true'] {
+  background: var(--chalk);
+  color: var(--board);
+}
+.ch-ball[data-done='false'] {
+  border: 1.5px dashed var(--rail-2);
+  color: var(--chalk-soft);
+}
+
+/* The win: an afternoon sky, the outfield, and the last plate going up. */
+.ch-win {
+  background: linear-gradient(#9cc9e8 0 46%, #3f8a4a 46%);
+}
+.ch-win .ch-row {
+  grid-template-columns: 1fr auto;
+}
+@keyframes ch-walk {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+/* A plate swings on its pin as it is hung. */
+@keyframes ch-hang {
+  0% {
+    transform: translateY(-46px) rotate(-9deg);
+    opacity: 0;
+  }
+  55% {
+    transform: rotate(7deg);
+    opacity: 1;
+  }
+  78% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes ch-bat {
+  from {
+    transform: rotate(40deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ch-walk {
+    animation: ch-walk 380ms var(--d, 760ms) ease-out both;
+  }
+  .ch-hang i {
+    transform-origin: 50% 5px;
+    animation: ch-hang 620ms var(--d, 260ms) cubic-bezier(0.3, 0.7, 0.3, 1) both;
+  }
+  .ch-bat {
+    transform-origin: 50% 95%;
+    animation: ch-bat 520ms 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+}
+
+/* ---- The Habits tab (src/features/habits/focus.css): a framed board a habit ---- */
+[data-look='chase'] .hb-card {
+  border: 5px solid var(--frame);
+  border-radius: 3px;
+  background: var(--board);
+}
+[data-look='chase'] .hb-big {
+  font-weight: 400;
+  font-size: 132px;
+  line-height: 0.86;
+  letter-spacing: 0;
+}
+[data-look='chase'] .hb-big-detail {
+  font-size: 104px;
+}
+[data-look='chase'] .hb-tile {
+  border-radius: 3px;
+}
+[data-look='chase'] .hb-bar,
+[data-look='chase'] .tr-bar {
+  border-radius: 1px 1px 0 0;
+}
+[data-look='chase'] .hb-tabs {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+[data-look='chase'] nav[aria-label='Money'].hb-tabs,
+[data-look='chase'] nav[aria-label='Record'].hb-tabs {
+  gap: 14px;
+  font-size: 17px;
+}
+
+/* ---- Train, Money and Record: the same painted figures ---- */
+[data-look='chase'] .tr-fig,
+[data-look='chase'] .rc-fig {
+  font-weight: 400;
+  font-size: 62px;
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+[data-look='chase'] .mn-fig {
+  font-weight: 400;
+  font-size: 50px;
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+[data-look='chase'] .mn-fig.mn-fig-long {
+  font-size: 39px;
+}
+[data-look='chase'] .rc-val {
+  font-weight: 400;
+}
+
+/* ---- The evening review (src/features/review/review.css): the last over of the day ---- */
+[data-look='chase'] .rv-title {
+  font-weight: 400;
+  font-size: 48px;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+[data-look='chase'] .rv-say,
+[data-look='chase'] .ws-lead {
+  font-weight: 400;
+  font-size: 31px;
+  line-height: 1.1;
+}
+[data-look='chase'] .rv-say b,
+[data-look='chase'] .ws-lead b {
+  font-weight: 400;
+  color: var(--need-text);
+}
+[data-look='chase'] .rv-toggle,
+[data-look='chase'] .rv-step,
+[data-look='chase'] .rv-chip {
+  border-radius: 3px;
+}
+[data-look='chase'] .ws-fig {
+  font-weight: 400;
+  font-size: 50px;
+}
+
+/* Streak medals: a plate hung on its pin. */
+[data-look='chase'] .medal-on {
+  color: var(--board);
+}
+[data-look='chase'] .medal-on > svg:first-child .medal-a {
+  fill: var(--chalk);
+}
+[data-look='chase'] .medal-on .medal-edge {
+  stroke: #d5d2c2;
+}
+[data-look='chase'] .medal-on > svg:first-child .medal-pin {
+  fill: var(--board);
+}
+
+[data-look='chase'] .today-bar .font-sans {
+  text-transform: none;
+}
+
+[data-look='chase'] .dial-target {
+  stroke: var(--need-text);
+}
+
+/* Time off on Today hangs clear of the sky behind the date. */
+[data-look='chase'] .today-bar + .day-off {
+  margin-top: 28px;
+}

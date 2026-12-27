@@ -1,0 +1,238 @@
+/*
+ * The Habits tab's focus cards and a habit's detail sheet, in Lab. The other looks restyle the
+ * same classes in their own CSS (themes/<look>/).
+ * --hb-won fills what is done, --hb-pb marks a personal best, --hb-miss is a missed day or an empty track.
+ */
+:root {
+  --hb-won: var(--pr);
+  --hb-on-won: var(--bg);
+  --hb-pb: var(--pr);
+  --hb-miss: color-mix(in srgb, var(--fg) 13%, transparent);
+  --hb-off: color-mix(in srgb, var(--fg) 4%, transparent);
+  --hb-cell-r: 3px;
+}
+
+/* The card row bleeds to the screen's edges and snaps a card at a time. */
+.hb-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.hb-row::-webkit-scrollbar {
+  display: none;
+}
+
+.hb-card {
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  /* An eased fade from a touch of ink at the top to the surface (no band where a linear fade starts). */
+  --hb-card-top: color-mix(in srgb, var(--surface) 88%, var(--fg) 12%);
+  background: linear-gradient(
+    160deg,
+    var(--hb-card-top),
+    color-mix(in srgb, var(--hb-card-top) 96.2%, var(--surface)) 12.5%,
+    color-mix(in srgb, var(--hb-card-top) 85.4%, var(--surface)) 25%,
+    color-mix(in srgb, var(--hb-card-top) 69.1%, var(--surface)) 37.5%,
+    color-mix(in srgb, var(--hb-card-top) 50%, var(--surface)) 50%,
+    color-mix(in srgb, var(--hb-card-top) 30.9%, var(--surface)) 62.5%,
+    color-mix(in srgb, var(--hb-card-top) 14.6%, var(--surface)) 75%,
+    color-mix(in srgb, var(--hb-card-top) 3.8%, var(--surface)) 87.5%,
+    var(--surface) 100%
+  );
+}
+
+/* A paused habit's card. */
+.hb-card.hb-card-paused.hb-card-paused {
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 75%, transparent);
+}
+
+/* The streak, set huge and light. */
+.hb-big {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 120px;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hb-big-detail {
+  font-size: 94px;
+}
+.hb-mid {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hb-pb {
+  color: var(--hb-pb);
+}
+
+.hb-tile {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+/* Heatmap squares. */
+.hb-cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: var(--hb-cell-r);
+}
+.hb-cell-done {
+  background: var(--hb-won);
+}
+.hb-cell-missed {
+  background: var(--hb-miss);
+}
+.hb-cell-off,
+.hb-cell-open {
+  background: var(--hb-off);
+}
+.hb-cell-paused {
+  border: 1.5px solid color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.hb-cell-today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.hb-bar {
+  background: var(--hb-miss);
+  border-radius: 4px 4px 0 0;
+}
+.hb-bar-current {
+  background: var(--hb-won);
+}
+.hb-bar-best {
+  background: var(--hb-pb);
+  opacity: 0.55;
+}
+
+.hb-mile {
+  border: 2px solid var(--hb-miss);
+  background: var(--surface);
+  color: var(--muted);
+}
+.hb-mile-on {
+  border-color: var(--hb-won);
+  background: var(--hb-won);
+  color: var(--hb-on-won);
+}
+.hb-mile-next {
+  border-color: var(--hb-pb);
+  color: var(--hb-pb);
+}
+
+/* "Why it slipped" on a habit's page (WhySlipped.tsx): a light lead line, big light figures, one thin bar. */
+.ws-lead {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.ws-lead b {
+  font-weight: 600;
+  color: var(--hb-won);
+}
+.ws-fig {
+  font-family: var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.ws-row,
+.ws-try {
+  border-top: 1px solid var(--line);
+}
+.ws-bar {
+  gap: 2px;
+  border-radius: 999px;
+}
+.ws-bar > span:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.ws-bar > span:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.ws-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--hb-cell-r);
+}
+.ws-s1 {
+  background: var(--hb-won);
+}
+.ws-s2 {
+  background: color-mix(in srgb, var(--hb-won) 60%, transparent);
+}
+.ws-s3 {
+  background: var(--danger);
+}
+.ws-s4 {
+  background: color-mix(in srgb, var(--danger) 55%, transparent);
+}
+.ws-s5 {
+  background: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+.ws-quiet {
+  background: var(--hb-miss);
+}
+.ws-tab {
+  color: var(--muted);
+}
+.ws-tab.is-on {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--hb-won);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Streak medals (Medals.tsx): a quiet two-tone blank with fine lines once earned, an empty one until then. Each
+   look's shape is drawn in Medals.tsx; the other looks recolour it in their files. */
+.medal {
+  color: color-mix(in srgb, var(--muted) 75%, var(--bg));
+}
+.medal svg path,
+.medal svg circle {
+  fill: none;
+}
+.medal > svg:first-child .medal-a {
+  fill: var(--surface);
+}
+.medal > svg:first-child .medal-b {
+  fill: color-mix(in srgb, var(--surface) 50%, var(--bg));
+}
+.medal .medal-edge {
+  stroke: var(--line);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.medal > svg:last-child path {
+  fill: currentColor;
+}
+.medal-on {
+  color: var(--fg);
+}
+.medal-on > svg:first-child .medal-a {
+  fill: color-mix(in oklab, var(--accent) 22%, var(--surface));
+}
+.medal-on > svg:first-child .medal-b {
+  fill: color-mix(in oklab, var(--accent) 14%, var(--bg));
+}
+.medal-on .medal-edge {
+  stroke: color-mix(in oklab, var(--accent) 65%, var(--fg));
+}
+.medal-on .medal-rim {
+  stroke: var(--pr-fill);
+  stroke-opacity: 0.6;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}

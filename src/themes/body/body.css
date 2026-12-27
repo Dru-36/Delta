@@ -1,0 +1,359 @@
+/*
+ * Your body: a tangerine studio with a figure in the middle that holds the day's readings. White cards,
+ * dark ink, one orange. Light only (src/app/theme.ts). Everything sits under [data-look='body'], so no
+ * other look sees a rule of it. The figure itself is src/features/today/BodyToday.tsx.
+ * Unlayered on purpose: these rules beat Tailwind's utilities, which live in a layer.
+ */
+[data-look='body'] {
+  --tangerine: #ff6f31;
+  --ember: #2a1006;
+  --bg: var(--tangerine);
+  --surface: #ffffff;
+  --surface-2: #fbe9e0;
+  --fg: var(--ember);
+  --muted: #4f2410;
+  --ghost: #8f6552;
+  --line: #f0d3c4;
+  --grid: transparent;
+  --accent: var(--ember);
+  --accent-fg: #ffffff;
+  --beat: var(--ember);
+  --beat-fg: #ffffff;
+  --match: var(--muted);
+  --danger: #8c1c10;
+  --warn: #8c1c10;
+  --pr: var(--ember);
+  --pr-fill: var(--ember);
+  --pr-fg: #ffffff;
+  --chart: var(--ember);
+  --chart-grid: rgba(42, 16, 6, 0.1);
+  --protein: var(--tangerine);
+  --carbs: var(--ember);
+  --fat: #c08b72;
+  --material: rgba(255, 255, 255, 0.95);
+  --scrim: rgba(42, 16, 6, 0.55);
+  --sleep: var(--ember);
+  /* REM is drawn on the orange and in a white card, so it can be neither. */
+  --rem: #94380f;
+  --sage: #ff9a6b;
+  --stone: #f0d3c4;
+  --rose: #c08b72;
+  --strain: var(--ember);
+  --recovery-green: var(--ember);
+  --recovery-yellow: #7a2a06;
+  --recovery-red: #8c1c10;
+  --font-serif: 'Saira Semi Condensed', 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --shade: #5c1f07;
+  color-scheme: light;
+}
+/* :root too, to outrank focus.css's :root defaults whatever the load order. */
+:root[data-look='body'] {
+  /* On the orange ground what is done is ink; on white and on ink it is orange (just below). */
+  --hb-won: var(--ember);
+  --hb-on-won: #ffffff;
+  --hb-pb: var(--ember);
+  --hb-miss: rgba(42, 16, 6, 0.2);
+  --hb-off: rgba(42, 16, 6, 0.08);
+  --hb-cell-r: 4px;
+}
+[data-look='body'] :is(.ink-card, .bd-detail, .bd-hot, .hb-card, [role='dialog']) {
+  --pr-fill: var(--tangerine);
+  --pr-fg: var(--ember);
+  --hb-won: var(--tangerine);
+  --hb-on-won: var(--ember);
+  --hb-pb: var(--beat);
+  --hb-miss: #f0d3c4;
+  --hb-off: #fbf1ec;
+}
+/* A good reading's dot and bar are the orange, so they never read as the dark red of a low one. */
+[data-look='body'] :is(.ink-card, .bd-detail, [role='dialog']) .bg-beat {
+  background: var(--tangerine);
+}
+
+/* An ink panel: the one thing that matters most on a screen. Its words and tracks turn light. */
+[data-look='body'] .bd-hot,
+[data-look='body'] .hb-card {
+  --fg: #ffffff;
+  --muted: #ffc3a5;
+  --ghost: #b98a75;
+  --surface: var(--ember);
+  --surface-2: #47210f;
+  --line: #5a2f1b;
+  --accent: var(--tangerine);
+  --accent-fg: var(--ember);
+  --pr: var(--tangerine);
+  --danger: #ffb4a0;
+  --hb-pb: var(--tangerine);
+  --hb-miss: #5a2f1b;
+  --hb-off: #3a1a0c;
+  background: var(--ember);
+  color: #ffffff;
+}
+[data-look='body'] .hb-card {
+  border: 0;
+  border-radius: 24px;
+}
+
+/* A sheet opened from an ink panel is an ordinary, white sheet. */
+[data-look='body'] :is(.bd-hot, .hb-card) [role='dialog'] {
+  --fg: var(--ember);
+  --muted: #4f2410;
+  --ghost: #8f6552;
+  --surface: #ffffff;
+  --surface-2: #fbe9e0;
+  --line: #f0d3c4;
+  --accent: var(--ember);
+  --accent-fg: #ffffff;
+  --pr: var(--ember);
+  --danger: #8c1c10;
+  color: var(--ember);
+}
+
+/* Titles and figures: Saira, upright, sentence case. */
+[data-look='body'] .large-title,
+[data-look='body'] .display,
+[data-look='body'] .serif,
+[data-look='body'] .figure {
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-transform: none;
+}
+[data-look='body'] .serif {
+  font-weight: 700;
+}
+[data-look='body'] .serif.italic {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.35;
+}
+[data-look='body'] .eyebrow {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* Panels: white, round, no outline. */
+[data-look='body'] .ink-card {
+  border-color: transparent;
+  border-radius: 22px;
+}
+[data-look='body'] .bd-hot.ink-card {
+  background: var(--ember);
+}
+[data-look='body'] .ink-btn,
+[data-look='body'] .ink-btn-2 {
+  border-radius: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-look='body'] .ink-card .ink-btn,
+[data-look='body'] .bd-detail .ink-btn {
+  background: var(--tangerine);
+  color: var(--ember);
+}
+[data-look='body'] .coach-bar {
+  border-left: 0;
+}
+[data-look='body'] .icon-tile {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+/* The dock: ink, with the current tab in orange. */
+[data-look='body'] .tabbar {
+  --fg: #ffffff;
+  --muted: #ffc3a5;
+  --accent: var(--tangerine);
+  --accent-fg: var(--ember);
+  border: 0;
+  background: var(--ember);
+}
+[data-look='body'] .ask-btn {
+  background: #ffffff;
+  color: var(--ember);
+}
+/* Names over the dock: ink on white, since the ground and the dock are both strong. */
+[data-look='body'] .dock-tip {
+  background: #ffffff;
+  color: var(--ember);
+}
+
+/* Today's bar sits on the orange: the run in ink. */
+[data-look='body'] .today-bar {
+  --pr-fill: var(--ember);
+  --pr-fg: #ffffff;
+  --line: transparent;
+}
+
+/* ---- The figure (src/features/today/BodyToday.tsx) ---- */
+.bd-stage {
+  position: relative;
+  height: 444px;
+  margin-top: 4px;
+}
+.bd-fig {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 444px;
+  transform: translateX(-50%);
+}
+.bd-shape {
+  fill: var(--ember);
+}
+.bd-muscle {
+  fill: #54250f;
+}
+.bd-lit {
+  fill: #ffffff;
+}
+.bd-tag {
+  position: absolute;
+  min-width: 84px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  line-height: 1.15;
+}
+.bd-tag b {
+  font-size: 30px;
+  font-weight: 800;
+}
+.bd-tag-L {
+  left: -8px;
+  text-align: left;
+}
+.bd-tag-R {
+  right: -8px;
+  text-align: right;
+}
+.bd-tag[aria-pressed='true'] {
+  background: #ffffff;
+}
+.bd-detail {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 178px;
+  padding: 16px 16px 10px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+/* Cards opened inside the details lose their own frame and offset. */
+.bd-detail > section {
+  margin-top: 0;
+}
+.bd-detail .ink-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.bd-review {
+  border-radius: 12px;
+  background: var(--tangerine);
+  color: var(--ember);
+}
+.bd-review-off {
+  border: 1.5px solid #8a5a44;
+  background: transparent;
+  color: #ffc3a5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bd-lit,
+  .bd-muscle,
+  .bd-shape,
+  .bd-tag {
+    transition:
+      fill 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+}
+
+/* ---- The other tabs ---- */
+[data-look='body'] .hb-big {
+  font-weight: 800;
+  font-size: 104px;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+}
+[data-look='body'] .hb-big-detail {
+  font-size: 84px;
+}
+[data-look='body'] .hb-mid {
+  font-weight: 700;
+}
+[data-look='body'] .tr-fig,
+[data-look='body'] .rc-fig {
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+[data-look='body'] .mn-fig {
+  font-weight: 800;
+  font-size: 42px;
+  letter-spacing: -0.02em;
+}
+[data-look='body'] .mn-fig.mn-fig-long {
+  font-size: 32px;
+}
+[data-look='body'] .rc-val {
+  font-weight: 700;
+}
+[data-look='body'] .rv-title {
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+}
+[data-look='body'] .rv-say,
+[data-look='body'] .ws-lead {
+  font-weight: 600;
+  font-size: 27px;
+  line-height: 1.15;
+}
+[data-look='body'] .rv-say b,
+[data-look='body'] .ws-lead b {
+  font-weight: 800;
+  color: inherit;
+}
+[data-look='body'] .ws-fig {
+  font-weight: 800;
+}
+/* The mark on the ink-orange ground takes the ink. */
+[data-look='body'] .lab-win {
+  background: var(--tangerine);
+}
+[data-look='body'] .lab-win h2,
+[data-look='body'] .launch .hb-pb {
+  color: var(--ember);
+}
+
+/* Streak medals: an orange disc. */
+[data-look='body'] .medal-on > svg:first-child .medal-a {
+  fill: var(--tangerine);
+}
+[data-look='body'] .medal-on .medal-edge {
+  stroke: var(--tangerine);
+}
+
+/* The mark in two inks on the orange, where its own blue would glare. */
+[data-look='body'] .mark-join linearGradient:nth-of-type(1) stop {
+  stop-color: #6a2c10;
+}
+[data-look='body'] .mark-join linearGradient:nth-of-type(2) stop {
+  stop-color: var(--ember);
+}
+[data-look='body'] .mark-join path[stroke='#c6ff3d'] {
+  stroke: #ffffff;
+}
+
+/* A lost day in the year: pale, since a dark red sinks into the orange. */
+[data-look='body'] .rc-cell-lost {
+  background: #fbe9e0;
+}
